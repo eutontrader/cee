@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaribbeanExamEdge — Independent CSEC® Study Workspace</title>
+  <meta name="description" content="Independent dual-role (Student & Teacher) study workspace for CSEC® Mathematics and CSEC® Information Technology." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#020617',
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* CSS Design Tokens for Light & Dark Modes */
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-default: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-math: #059669;
+      --accent-it: #0d9488;
+      --radius-card: 1rem;
+    }
+
+    html.dark {
+      --bg-app: #020617;
+      --bg-surface: #0f172a;
+      --bg-subtle: #1e293b;
+      --border-default: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Classroom Projector Mode Scaling */
+    .projector-mode .projector-text { font-size: 1.25rem; line-height: 1.85; }
+    .projector-mode .projector-title { font-size: 2.15rem; }
+    .projector-mode .projector-step { font-size: 1.15rem; padding: 1.25rem; }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    html.dark ::-webkit-scrollbar-thumb { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      
+      <!-- Brand Logo & Mobile Sidebar Toggle -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Toggle Syllabus Sidebar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <a href="#/subjects/mathematics/module-2/algebra-2" onclick="navigateHome(event)" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base tracking-tight block">
+              CaribbeanExam<span id="brandAccentText" class="text-emerald-600 dark:text-emerald-400">Edge</span>
+            </span>
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 hidden sm:block">Independent Study Hub</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Subject Switcher Tabs (Desktop) -->
+      <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700" aria-label="Subject Switcher">
+        <button id="tabMath" onclick="switchSubject('math')" class="px-3.5 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-2 bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          CSEC® Mathematics
+        </button>
+        <button id="tabIT" onclick="switchSubject('it')" class="px-3.5 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+          CSEC® Information Technology
+        </button>
+      </nav>
+
+      <!-- Right Controls: Role Switcher, Theme Toggle, Pricing -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- Role Switcher Pill -->
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-full border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-semibold">
+          <button id="roleStudentBtn" onclick="switchRole('student')" class="px-2.5 sm:px-3 py-1 rounded-full transition-all bg-slate-900 dark:bg-emerald-600 text-white shadow-sm">
+            Student
+          </button>
+          <button id="roleTeacherBtn" onclick="switchRole('teacher')" class="px-2.5 sm:px-3 py-1 rounded-full transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            Teacher
+          </button>
+        </div>
+
+        <!-- Light/Dark Theme Toggle -->
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" aria-label="Toggle Light/Dark Theme" title="Toggle Theme">
+          <svg id="themeIconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg id="themeIconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+
+        <!-- Pricing Route CTA -->
+        <button onclick="navigateToPricing()" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-amber-400 dark:text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+          <span class="hidden sm:inline">Pricing</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Subject Switcher Bar -->
+    <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-4 py-2 bg-slate-50 dark:bg-slate-900 flex gap-2">
+      <button id="mobileTabMath" onclick="switchSubject('math')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-700 shadow-sm">
+        Mathematics
+      </button>
+      <button id="mobileTabIT" onclick="switchSubject('it')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/50 border border-transparent">
+        Information Tech
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 3-COLUMN WORKSPACE ==================== -->
+  <div id="workspaceContainer" class="flex-1 max-w-[1440px] w-full mx-auto flex relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-950/50 z-30 hidden lg:hidden" onclick="toggleMobileSidebar()"></div>
+
+    <!-- LEFT SIDEBAR: Collapsible Complete Syllabus Tree -->
+    <aside id="leftSidebar" class="fixed lg:sticky top-16 left-0 z-30 w-72 sm:w-80 h-[calc(100vh-4rem)] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-1.5">
+          <span id="sidebarSubjectLabel" class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">CSEC® Mathematics</span>
+          <span id="progressPercent" class="text-xs font-semibold text-slate-600 dark:text-slate-400">0% Ready</span>
+        </div>
+        <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+          <div id="progressBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p id="progressCaption" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Original syllabus-aligned learning modules</p>
+      </div>
+      <nav id="moduleTree" class="p-3 space-y-1.5" aria-label="Course Modules">
+        <!-- Populated dynamically by JS -->
+      </nav>
+    </aside>
+
+    <!-- CENTER MAIN CONTENT -->
+    <main id="mainContent" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6">
+      <!-- Dynamic Workspace or Pricing View Rendered Here -->
+    </main>
+
+    <!-- RIGHT SIDEBAR: Cheat Sheet, Downloads & Official Outbound Links -->
+    <aside id="rightSidebar" class="hidden xl:block w-80 shrink-0 border-l border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 p-5 space-y-5 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto">
+      <div id="rightSidebarContent" class="space-y-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile / Tablet Right-Sidebar Summary (Visible below xl) -->
+  <section id="mobileRightSidebarSection" class="xl:hidden max-w-[1440px] w-full mx-auto px-4 sm:px-6 pb-8">
+    <div id="mobileRightSidebar" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Cloned from rightSidebarContent -->
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 dark:bg-slate-950 text-slate-300 border-t border-slate-800 mt-auto">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <!-- Prominent Independence Disclaimer -->
+      <div class="bg-slate-800/80 dark:bg-slate-900 border border-slate-700 rounded-xl p-4 flex items-start gap-3">
+        <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <p class="text-xs leading-relaxed text-slate-300">
+          <strong class="text-white">Independent Platform Disclaimer:</strong> CaribbeanExamEdge is an independent educational platform and is <strong>not</strong> affiliated with, endorsed by, or sponsored by the Caribbean Examinations Council (CXC®). All study notes, diagrams, interactive tools, trace tables, and practice questions are original works created to support student and teacher learning. Official syllabi and past papers are linked externally to <a href="https://www.cxc.org/" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline hover:text-emerald-300">cxc.org</a> and the <a href="https://cxc-store.com/" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline hover:text-emerald-300">CXC Store</a>.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div class="flex flex-wrap items-center justify-center gap-5">
+          <button onclick="showToast('CaribbeanExamEdge — Independent Caribbean EdTech platform.')" class="hover:text-white transition-colors">About</button>
+          <button onclick="navigateToPricing()" class="hover:text-white transition-colors">Pricing</button>
+          <a href="https://www.cxc.org/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">cxc.org</a>
+          <a href="https://cxc-store.com/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">CXC Store</a>
+          <button onclick="showToast('Contact: support@caribbeanexamedge.example')" class="hover:text-white transition-colors">Contact</button>
+        </div>
+        <p>© 2026 CaribbeanExamEdge. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm font-medium flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMsg">Notification</span>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE
+    // =========================================================================
+    let currentView = 'workspace'; // 'workspace' | 'pricing'
+    let currentSubject = 'math';   // 'math' | 'it'
+    let currentRole = 'student';   // 'student' | 'teacher'
+    let currentModuleSlug = 'module-2';
+    let currentTopicSlug = 'algebra-2';
+    let projectorMode = false;
+
+    // Math interactive lab state
+    let quadProblem = { a: 1, b: -5, c: 6, r1: 2, r2: 3 };
+    const mathPracticeBank = [
+      { a: 1, b: -5, c: 6, r1: 2, r2: 3 },
+      { a: 1, b: -7, c: 12, r1: 3, r2: 4 },
+      { a: 1, b: 1, c: -6, r1: -3, r2: 2 },
+      { a: 2, b: -5, c: 2, r1: 0.5, r2: 2 },
+      { a: 1, b: -2, c: -8, r1: -2, r2: 4 },
+      { a: 1, b: 6, c: 9, r1: -3, r2: -3 }
+    ];
+    let mathBankIdx = 0;
+
+    // Trace table answers for built-in IT interactive lab
+    const traceAnswers = {
+      'tt-1-count': '2', 'tt-1-total': '1', 'tt-1-out': '-',
+      'tt-2-count': '3', 'tt-2-total': '3', 'tt-2-out': '-',
+      'tt-3-count': '4', 'tt-3-total': '6', 'tt-3-out': '-',
+      'tt-4-count': '5', 'tt-4-total': '10', 'tt-4-out': '10'
+    };
+
+    // =========================================================================
+    // 2. COMPLETE SYLLABUS STRUCTURE
+    //    Add new subjects, modules, or topic slugs here as the syllabus grows.
+    // =========================================================================
+    const syllabusData = {
+      math: {
+        slug: 'mathematics',
+        name: 'CSEC® Mathematics',
+        progressOverride: null, // Set a number (0-100) to override computed progress
+        defaultModule: 'module-2',
+        defaultTopic: 'algebra-2',
+        modules: [
+          {
+            slug: 'module-1',
+            title: 'Module 1: Foundations & Algebra 1',
+            topics: [
+              { slug: 'number-theory-and-computation', name: 'Number Theory & Computation' },
+              { slug: 'consumer-arithmetic', name: 'Consumer Arithmetic' },
+              { slug: 'sets', name: 'Sets' },
+              { slug: 'measurement', name: 'Measurement' },
+              { slug: 'algebra-1', name: 'Algebra 1' },
+              { slug: 'introduction-to-graphs', name: 'Introduction to Graphs' }
+            ]
+          },
+          {
+            slug: 'module-2',
+            title: 'Module 2: Core Systems & Geometry 1',
+            topics: [
+              { slug: 'statistics-1', name: 'Statistics 1' },
+              { slug: 'algebra-2', name: 'Algebra 2 (Quadratic Equations)' },
+              { slug: 'relations-functions-graphs-1', name: 'Relations, Functions & Graphs 1' },
+              { slug: 'geometry-and-trigonometry-1', name: 'Geometry & Trigonometry 1' },
+              { slug: 'vectors-and-matrices-1', name: 'Vectors & Matrices 1' }
+            ]
+          },
+          {
+            slug: 'module-3',
+            title: 'Module 3: Advanced Applications',
+            topics: [
+              { slug: 'statistics-2', name: 'Statistics 2' },
+              { slug: 'relations-functions-graphs-2', name: 'Relations, Functions & Graphs 2' },
+              { slug: 'geometry-and-trigonometry-2', name: 'Geometry & Trigonometry 2' },
+              { slug: 'vectors-and-matrices-2', name: 'Vectors & Matrices 2' }
+            ]
+          },
+          {
+            slug: 'sba-paper-032',
+            title: 'SBA / Paper 032',
+            topics: [
+              { slug: 'sba-guidelines', name: 'SBA Investigation Guidelines' },
+              { slug: 'paper-032-strategy', name: 'Paper 032 Exam Strategy' }
+            ]
+          }
+        ]
+      },
+      it: {
+        slug: 'information-technology',
+        name: 'CSEC® Information Technology',
+        progressOverride: null,
+        defaultModule: 'section-7',
+        defaultTopic: 'problem-solving-and-program-design',
+        modules: [
+          {
+            slug: 'section-1',
+            title: 'Section 1: Computer Fundamentals & Info Processing',
+            topics: [
+              { slug: 'hardware-and-software', name: 'Hardware, Software & I-P-O-S' },
+              { slug: 'data-validation-and-verification', name: 'Data Validation & Verification' }
+            ]
+          },
+          {
+            slug: 'section-2',
+            title: 'Section 2: Networks & Web Technologies',
+            topics: [
+              { slug: 'lan-wan-and-topologies', name: 'LAN, WAN & Topologies' },
+              { slug: 'transmission-media-and-protocols', name: 'Transmission Media & Protocols' }
+            ]
+          },
+          {
+            slug: 'section-3',
+            title: 'Section 3: Social & Economic Impact of ICT',
+            topics: [
+              { slug: 'cybersecurity-and-threats', name: 'Cybersecurity & Threats' },
+              { slug: 'ethics-privacy-and-copyright', name: 'Ethics, Privacy & Copyright' }
+            ]
+          },
+          {
+            slug: 'section-4',
+            title: 'Section 4: Word-Processing & Web Page Design',
+            topics: [
+              { slug: 'mail-merge-and-formatting', name: 'Mail Merge & Formatting' },
+              { slug: 'html-and-web-design', name: 'HTML & Web Page Design' }
+            ]
+          },
+          {
+            slug: 'section-5',
+            title: 'Section 5: Spreadsheets',
+            topics: [
+              { slug: 'formulas-and-functions', name: 'Formulas, Functions & Cell Refs' },
+              { slug: 'charts-and-sorting', name: 'Charts, Sorting & Filtering' }
+            ]
+          },
+          {
+            slug: 'section-6',
+            title: 'Section 6: Database Management',
+            topics: [
+              { slug: 'keys-and-relationships', name: 'Primary & Foreign Keys' },
+              { slug: 'queries-forms-and-reports', name: 'Queries, Forms & Reports' }
+            ]
+          },
+          {
+            slug: 'section-7',
+            title: 'Section 7: Problem-Solving & Program Design',
+            topics: [
+              { slug: 'problem-solving-and-program-design', name: 'Flowcharts & Trace Tables' },
+              { slug: 'algorithms-and-pseudocode', name: 'Algorithms & Pseudocode' }
+            ]
+          },
+          {
+            slug: 'section-8',
+            title: 'Section 8: Program Implementation',
+            topics: [
+              { slug: 'variables-and-data-types', name: 'Variables, Data Types & Syntax' },
+              { slug: 'testing-and-debugging', name: 'Testing & Debugging' }
+            ]
+          },
+          {
+            slug: 'sba-paper-032',
+            title: 'SBA / Paper 032',
+            topics: [
+              { slug: 'sba-project-guide', name: 'IT SBA Project Guide' },
+              { slug: 'paper-032-prep', name: 'Paper 032 Practical Prep' }
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. CENTRAL CONTENT & COMPONENT REGISTRY
+    //    Keyed by: contentRegistry[subject][moduleSlug][topicSlug]
+    //    Supported component keys per topic (ALL OPTIONAL):
+    //      - objectives:     string[]
+    //      - conceptSummary: { title, bodyHtml }
+    //      - workedSteps:    { title, equationHtml?, steps: [{ heading, bodyHtml }] }
+    //      - interactiveLab: { type: 'renderer', rendererId: string } | { type: 'custom', html: string }
+    //      - checkpointQuiz: Array<{ q, opts: string[], ans: number, explanation?: string }>
+    //      - lessonPlan:     { duration, alignment?, segments: [{ time, title, description }], boardNotes?, differentiation?, resources? }
+    //      - cheatSheet:     { title, items: [{ label, code?, detailHtml? }] } | { customHtml: string }
+    //      - downloads:      Array<{ title, meta, badge, badgeStyle?, action: 'toast'|'pricing'|'url', target?: string }>
+    // =========================================================================
+    const contentRegistry = {
+      math: {},
+      it: {}
+    };
+
+    // Custom interactive lab renderer hooks (register new labs here by ID)
+    const labRenderers = {
+      'quadratic-stepsolver': () => renderQuadraticStepSolverLab(),
+      'trace-table-lab': () => renderTraceTableLab()
+    };
+
+    // Subject-level default fallbacks (used when a topic hasn't added its own yet)
+    const subjectDefaults = {
+      math: {
+        cheatSheet: {
+          title: 'Quick Formula Cheat Sheet',
+          items: [
+            { label: 'Standard Form', code: 'ax² + bx + c = 0' },
+            { label: 'Quadratic Formula', code: 'x = (-b ± √(b² - 4ac)) / 2a', highlight: true },
+            {
+              label: 'Discriminant (Δ = b² - 4ac)',
+              detailHtml: `<ul class="mt-1 space-y-0.5 text-slate-700 dark:text-slate-300">
+                <li><strong>Δ &gt; 0:</strong> 2 distinct real roots</li>
+                <li><strong>Δ = 0:</strong> 1 repeated real root</li>
+                <li><strong>Δ &lt; 0:</strong> No real roots</li>
+              </ul>`
+            }
+          ]
+        },
+        downloads: [
+          { title: 'Topic Summary Sheet', meta: 'PDF · 2 Pages', badge: 'Free', badgeStyle: 'emerald', action: 'toast', target: 'Downloading free Topic Summary Sheet (PDF)...' },
+          { title: 'Worksheet + Full Solutions', meta: 'PDF · 15 Practice Items', badge: 'Pro', badgeStyle: 'pro', action: 'pricing' },
+          { title: 'Editable Slide Outline', meta: 'PPTX / Google Slides', badge: 'Teacher Pro', badgeStyle: 'indigo', action: 'pricing' }
+        ],
+        lessonPlan: {
+          duration: '60 minutes (Single Period)',
+          alignment: 'Aligned to CSEC® Mathematics Syllabus Objectives',
+          segments: [
+            { time: '00–05 min', title: 'Warm-Up / Hook', description: 'Display 2–3 quick recall expressions on the board and have students solve them verbally in pairs.' },
+            { time: '05–25 min', title: 'Direct Instruction', description: 'Introduce core definitions and work through one scaffolded example using Classroom Projector Mode.' },
+            { time: '25–48 min', title: 'Guided Practice', description: 'Switch to Student Mode for interactive practice or complete 3 graded problems together as a class.' },
+            { time: '48–55 min', title: 'Exit Ticket', description: 'Assign 1 quick diagnostic question on an index card or sticky note to verify mastery before dismissal.' }
+          ],
+          boardNotes: 'Highlight common sign errors and remind students to show every algebraic step for full method marks.',
+          differentiation: 'Provide formula hints for developing learners and multi-step word problems for extension.'
+        }
+      },
+      it: {
+        cheatSheet: {
+          title: 'Flowchart Symbols Guide',
+          customHtml: `
+            <div class="space-y-2.5 text-xs">
+              <div class="flex items-center gap-3 p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
+                <div class="w-10 h-5 rounded-full border-2 border-teal-600 bg-teal-50 dark:bg-teal-950 shrink-0"></div>
+                <div><strong class="text-slate-900 dark:text-white block">Oval (Terminator)</strong><span class="text-slate-500 dark:text-slate-400">Start / Stop</span></div>
+              </div>
+              <div class="flex items-center gap-3 p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
+                <div class="w-10 h-5 border-2 border-slate-600 dark:border-slate-400 bg-white dark:bg-slate-900 shrink-0"></div>
+                <div><strong class="text-slate-900 dark:text-white block">Rectangle (Process)</strong><span class="text-slate-500 dark:text-slate-400">Calculations / Assignment</span></div>
+              </div>
+              <div class="flex items-center gap-3 p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
+                <div class="w-10 h-5 border-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-950 -skew-x-12 shrink-0"></div>
+                <div><strong class="text-slate-900 dark:text-white block">Parallelogram (I/O)</strong><span class="text-slate-500 dark:text-slate-400">Read / Input / Print</span></div>
+              </div>
+              <div class="flex items-center gap-3 p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
+                <div class="w-6 h-6 rotate-45 border-2 border-amber-600 bg-amber-50 dark:bg-amber-950 ml-2 mr-2 shrink-0"></div>
+                <div><strong class="text-slate-900 dark:text-white block">Diamond (Decision)</strong><span class="text-slate-500 dark:text-slate-400">Yes/No condition</span></div>
+              </div>
+            </div>
+          `
+        },
+        downloads: [
+          { title: 'Topic Summary Sheet', meta: 'PDF · 2 Pages', badge: 'Free', badgeStyle: 'emerald', action: 'toast', target: 'Downloading free Topic Summary Sheet (PDF)...' },
+          { title: 'Worksheet + Full Solutions', meta: 'PDF · 15 Practice Items', badge: 'Pro', badgeStyle: 'pro', action: 'pricing' },
+          { title: 'Editable Slide Outline', meta: 'PPTX / Google Slides', badge: 'Teacher Pro', badgeStyle: 'indigo', action: 'pricing' }
+        ],
+        lessonPlan: {
+          duration: '60 minutes (Single Period)',
+          alignment: 'Aligned to CSEC® Information Technology Objectives',
+          segments: [
+            { time: '00–05 min', title: 'Warm-Up / Hook', description: 'Ask students to break a familiar everyday task into 4 clear input-process-output steps.' },
+            { time: '05–25 min', title: 'Direct Instruction', description: 'Present key concepts and model step-by-step execution on the projector.' },
+            { time: '25–48 min', title: 'Guided Practice', description: 'Have students complete an interactive dry-run or guided worksheet activity individually or in pairs.' },
+            { time: '48–55 min', title: 'Exit Ticket', description: 'Ask students to spot and fix one intentional mistake or state the final output of a short example.' }
+          ],
+          boardNotes: 'Emphasize precise terminology (input vs. output, validation vs. verification, off-by-one errors).',
+          differentiation: 'Pair learners for peer debugging and provide bonus extension prompts for fast finishers.'
+        }
+      }
+    };
+
+    // =========================================================================
+    // 4. REGISTRY HELPER FUNCTIONS (Developer Ergonomics)
+    //    Use these anywhere below to incrementally add or update components!
+    // =========================================================================
+
+    /** Register or merge a full or partial topic content object */
+    function registerTopicContent(subject, moduleSlug, topicSlug, patch) {
+      if (!contentRegistry[subject]) contentRegistry[subject] = {};
+      if (!contentRegistry[subject][moduleSlug]) contentRegistry[subject][moduleSlug] = {};
+      const existing = contentRegistry[subject][moduleSlug][topicSlug] || {};
+      contentRegistry[subject][moduleSlug][topicSlug] = { ...existing, ...patch };
+    }
+
+    /** Add or update a single component (e.g. 'objectives', 'lessonPlan') on a topic */
+    function mergeComponent(subject, moduleSlug, topicSlug, componentKey, value) {
+      registerTopicContent(subject, moduleSlug, topicSlug, { [componentKey]: value });
+    }
+
+    /** Register a custom interactive lab renderer by ID */
+    function registerLabRenderer(rendererId, renderFn) {
+      labRenderers[rendererId] = renderFn;
+    }
+
+    /** Safely fetch a topic's registered content (returns empty object if none yet) */
+    function getTopicContent(subject, moduleSlug, topicSlug) {
+      return contentRegistry[subject]?.[moduleSlug]?.[topicSlug] || {};
+    }
+
+    /** Count how many core student components are ready for a topic */
+    function getTopicReadiness(subject, moduleSlug, topicSlug) {
+      const coreKeys = ['objectives', 'conceptSummary', 'workedSteps', 'interactiveLab', 'checkpointQuiz'];
+      const data = getTopicContent(subject, moduleSlug, topicSlug);
+      const readyCount = coreKeys.filter(k => Boolean(data[k])).length;
+      return { readyCount, total: coreKeys.length, hasAny: readyCount > 0 || Boolean(data.lessonPlan) };
+    }
+
+    /** Compute overall subject readiness percentage (unless progressOverride is set) */
+    function computeSubjectProgress(subject) {
+      const s = syllabusData[subject];
+      if (typeof s.progressOverride === 'number') return s.progressOverride;
+      let totalTopics = 0;
+      let weightedReady = 0;
+      s.modules.forEach(mod => {
+        mod.topics.forEach(t => {
+          totalTopics++;
+          const r = getTopicReadiness(subject, mod.slug, t.slug);
+          weightedReady += r.readyCount / r.total;
+        });
+      });
+      return totalTopics === 0 ? 0 : Math.round((weightedReady / totalTopics) * 100);
+    }
+
+    // =========================================================================
+    // 5. SEEDED TOPIC CONTENT
+    //    *** ADD NEW TOPIC OBJECTIVES, NOTES, LESSON PLANS, & QUIZZES HERE ***
+    // =========================================================================
+
+    // --- MATHEMATICS: Module 2 / Algebra 2 (Quadratic Equations) ---
+    registerTopicContent('math', 'module-2', 'algebra-2', {
+      objectives: [
+        'Identify the coefficients <strong>a</strong>, <strong>b</strong>, and <strong>c</strong> in standard form <code>ax² + bx + c = 0</code>.',
+        'Solve quadratic equations accurately using factorisation and the quadratic formula.',
+        'Verify your roots by substituting them back into the original equation.'
+      ],
+      conceptSummary: {
+        title: 'Visual Concept Summary',
+        bodyHtml: 'A <strong>quadratic equation</strong> forms a U-shaped curve (parabola) on a graph. The <em>solutions</em> (or <em>roots</em>) are the exact x-values where the curve crosses the x-axis (<code>y = 0</code>).'
+      },
+      workedSteps: {
+        title: 'Worked Example',
+        equationHtml: 'Solve: <code class="font-mono text-emerald-700 dark:text-emerald-400">x² - 5x + 6 = 0</code>',
+        steps: [
+          {
+            heading: 'Step 1: Find two numbers that multiply to +6 and add to -5',
+            bodyHtml: `<p class="font-mono bg-slate-50 dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">(-2) × (-3) = +6 &nbsp;&nbsp;and&nbsp;&nbsp; (-2) + (-3) = -5</p>
+                       <p class="text-slate-600 dark:text-slate-300 mt-2"><strong>Why we do this:</strong> Splitting the middle term allows us to factor the quadratic into two linear brackets.</p>`
+          },
+          {
+            heading: 'Step 2: Write in factored form',
+            bodyHtml: `<p class="font-mono bg-slate-50 dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">(x - 2)(x - 3) = 0</p>`
+          },
+          {
+            heading: 'Step 3: Solve each bracket for x',
+            bodyHtml: `<p class="font-mono bg-emerald-50 dark:bg-emerald-950/60 p-2.5 rounded-lg border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-semibold">x - 2 = 0 ⇒ x = 2 &nbsp;&nbsp;|&nbsp;&nbsp; x - 3 = 0 ⇒ x = 3</p>`
+          }
+        ]
+      },
+      interactiveLab: {
+        type: 'renderer',
+        rendererId: 'quadratic-stepsolver'
+      },
+      checkpointQuiz: [
+        { q: '1. In 3x² - 7x + 2 = 0, what is the value of b?', opts: ['3', '-7', '7', '2'], ans: 1 },
+        { q: '2. If Δ = b² - 4ac = 0, how many real roots does the equation have?', opts: ['0 real roots', '1 repeated real root', '2 distinct real roots', 'Infinite roots'], ans: 1 },
+        { q: '3. What are the roots of (x + 4)(x - 1) = 0?', opts: ['4 and -1', '-4 and 1', '4 and 1', '-4 and -1'], ans: 1 }
+      ],
+      lessonPlan: {
+        duration: '60 minutes (Single Period)',
+        alignment: 'Aligned to CSEC® Mathematics Module 2 · Algebra',
+        segments: [
+          { time: '00–05 min', title: 'Warm-Up / Hook', description: 'Display 3 expressions on the board (e.g., x² - 9, x² + 5x + 6) and ask students to factorise them verbally in pairs.' },
+          { time: '05–25 min', title: 'Direct Instruction', description: 'Demonstrate the zero-product property (if A×B = 0, then A = 0 or B = 0). Walk through one factoring example and one Quadratic Formula example using Projector Mode.' },
+          { time: '25–48 min', title: 'Guided Practice', description: 'Switch to Student Mode to use the interactive Quadratic StepSolver on student devices or solve 3 problems together as a class.' },
+          { time: '48–55 min', title: 'Exit Ticket', description: 'Solve x² - 3x - 10 = 0 on a sticky note and state the y-intercept.' }
+        ],
+        boardNotes: 'Remind students that b includes its sign (e.g., in x² - 5x + 6, b = -5, not 5).',
+        differentiation: 'Scaffold factoring pairs for developing students; challenge advanced learners with leading coefficients a > 1.'
+      }
+    });
+
+    // --- INFORMATION TECHNOLOGY: Section 7 / Problem-Solving & Program Design ---
+    registerTopicContent('it', 'section-7', 'problem-solving-and-program-design', {
+      objectives: [
+        'Translate short pseudocode algorithms into accurate flowcharts and dry-run trace tables.',
+        'Track how loop counters and accumulator variables change on each iteration.',
+        'Identify off-by-one loop errors before writing actual code.'
+      ],
+      conceptSummary: {
+        title: 'Why We Use Trace Tables',
+        bodyHtml: 'A <strong>trace table</strong> lets you act like the computer (a "dry run"). By recording the value of every variable in columns line by line, you can verify whether a <code>WHILE</code> or <code>FOR</code> loop terminates cleanly and produces the expected output.'
+      },
+      interactiveLab: {
+        type: 'renderer',
+        rendererId: 'trace-table-lab'
+      },
+      checkpointQuiz: [
+        { q: '1. Which flowchart symbol represents a decision (Yes/No)?', opts: ['Oval', 'Rectangle', 'Parallelogram', 'Diamond'], ans: 3 },
+        { q: '2. Which flowchart symbol is used for PRINT or READ?', opts: ['Parallelogram', 'Oval', 'Diamond', 'Circle'], ans: 0 },
+        { q: '3. What is the main purpose of a trace table?', opts: ['To design a webpage', 'To dry-run an algorithm and check variable values', 'To store database records', 'To encrypt passwords'], ans: 1 }
+      ],
+      lessonPlan: {
+        duration: '60 minutes (Single Period)',
+        alignment: 'Aligned to CSEC® IT Section 7 · Problem-Solving & Program Design',
+        segments: [
+          { time: '00–05 min', title: 'Warm-Up / Hook', description: 'Ask students to write 4 plain-English steps for calculating the average of 3 quiz scores.' },
+          { time: '05–25 min', title: 'Direct Instruction', description: 'Introduce the 4 core flowchart symbols, then model how to step through a WHILE-loop pseudocode line by line using a blank trace table.' },
+          { time: '25–48 min', title: 'Guided Practice', description: 'Switch to Student Mode so learners complete the interactive Pseudocode-to-Trace-Table Lab and verify their rows.' },
+          { time: '48–55 min', title: 'Exit Ticket', description: 'Trace a 3-iteration loop that adds 2 each time and write the final output value.' }
+        ],
+        boardNotes: 'Point out that total is updated BEFORE count is incremented inside the loop body.',
+        differentiation: 'Provide pre-labeled column headers for learners who need support; ask advanced students to convert the WHILE loop to a FOR loop.'
+      }
+    });
+
+    /*
+     * EXAMPLE: How to add a single component later when it's ready:
+     *
+     * mergeComponent('math', 'module-1', 'consumer-arithmetic', 'objectives', [
+     *   'Calculate profit, loss, and percentage profit/loss.',
+     *   'Compute simple interest, compound interest, and hire purchase.'
+     * ]);
+     */
+
+    // =========================================================================
+    // 6. THEME
+    // =========================================================================
+    function initTheme() {
+      const saved = localStorage.getItem('cee-theme');
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('cee-theme', isDark ? 'dark' : 'light');
+      showToast(isDark ? 'Dark mode enabled' : 'Light mode enabled');
+    }
+
+    // =========================================================================
+    // 7. HASH ROUTING
+    // =========================================================================
+    function updateHashRoute() {
+      if (currentView === 'pricing') {
+        window.location.hash = '#/pricing';
+      } else {
+        const sSlug = syllabusData[currentSubject].slug;
+        window.location.hash = `#/subjects/${sSlug}/${currentModuleSlug}/${currentTopicSlug}`;
+      }
+    }
+
+    function parseHashRoute() {
+      const hash = window.location.hash || '';
+      if (hash === '#/pricing') {
+        currentView = 'pricing';
+        return;
+      }
+      const match = hash.match(/^#\/subjects\/([^/]+)\/([^/]+)\/([^/]+)$/);
+      if (match) {
+        const [, subjSlug, modSlug, topicSlug] = match;
+        currentView = 'workspace';
+        currentSubject = subjSlug === 'information-technology' ? 'it' : 'math';
+        const modExists = syllabusData[currentSubject].modules.some(m => m.slug === modSlug);
+        if (modExists) {
+          currentModuleSlug = modSlug;
+          const modObj = syllabusData[currentSubject].modules.find(m => m.slug === modSlug);
+          const topicExists = modObj.topics.some(t => t.slug === topicSlug);
+          currentTopicSlug = topicExists ? topicSlug : modObj.topics[0].slug;
+        } else {
+          currentModuleSlug = syllabusData[currentSubject].defaultModule;
+          currentTopicSlug = syllabusData[currentSubject].defaultTopic;
+        }
+      } else {
+        currentView = 'workspace';
+        currentSubject = 'math';
+        currentModuleSlug = syllabusData.math.defaultModule;
+        currentTopicSlug = syllabusData.math.defaultTopic;
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      parseHashRoute();
+      renderAll();
+    });
+
+    function navigateHome(e) {
+      if (e) e.preventDefault();
+      currentView = 'workspace';
+      currentSubject = 'math';
+      currentModuleSlug = syllabusData.math.defaultModule;
+      currentTopicSlug = syllabusData.math.defaultTopic;
+      updateHashRoute();
+      renderAll();
+    }
+
+    function navigateToPricing() {
+      currentView = 'pricing';
+      updateHashRoute();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectTopic(modSlug, topicSlug) {
+      currentView = 'workspace';
+      currentModuleSlug = modSlug;
+      currentTopicSlug = topicSlug;
+      updateHashRoute();
+      if (window.innerWidth < 1024) toggleMobileSidebar();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 8. UI HELPERS & SWITCHERS
+    // =========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('leftSidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileSidebar);
+
+    function toggleAccordion(id) {
+      const body = document.getElementById(id);
+      const icon = document.getElementById(id + '-icon');
+      if (!body || !icon) return;
+      body.classList.toggle('hidden');
+      icon.classList.toggle('rotate-180');
+    }
+
+    function toggleProjectorMode() {
+      projectorMode = !projectorMode;
+      document.getElementById('mainContent').classList.toggle('projector-mode', projectorMode);
+      const btn = document.getElementById('projectorBtn');
+      if (btn) {
+        btn.innerHTML = projectorMode
+          ? `<span>Exit Projector Mode</span>`
+          : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg><span>Projector Mode</span>`;
+      }
+      showToast(projectorMode ? 'Projector Mode enabled for whiteboards.' : 'Projector Mode turned off.');
+    }
+
+    function switchSubject(subj) {
+      currentView = 'workspace';
+      currentSubject = subj;
+      currentModuleSlug = syllabusData[subj].defaultModule;
+      currentTopicSlug = syllabusData[subj].defaultTopic;
+      projectorMode = false;
+      document.getElementById('mainContent').classList.remove('projector-mode');
+      updateHashRoute();
+      renderAll();
+    }
+
+    function switchRole(role) {
+      currentRole = role;
+      if (currentView === 'pricing') {
+        currentView = 'workspace';
+        updateHashRoute();
+      }
+      renderAll();
+    }
+
+    function syncHeaderStyles() {
+      const tabMath = document.getElementById('tabMath');
+      const tabIT = document.getElementById('tabIT');
+      const brandAccent = document.getElementById('brandAccentText');
+
+      if (currentSubject === 'math') {
+        tabMath.className = 'px-3.5 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-2 bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm';
+        tabIT.className = 'px-3.5 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        brandAccent.className = 'text-emerald-600 dark:text-emerald-400';
+        document.getElementById('mobileTabMath').className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-700 shadow-sm';
+        document.getElementById('mobileTabIT').className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/50 border border-transparent';
+      } else {
+        tabIT.className = 'px-3.5 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-2 bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-sm';
+        tabMath.className = 'px-3.5 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        brandAccent.className = 'text-teal-600 dark:text-teal-400';
+        document.getElementById('mobileTabIT').className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-700 shadow-sm';
+        document.getElementById('mobileTabMath').className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/50 border border-transparent';
+      }
+
+      const sBtn = document.getElementById('roleStudentBtn');
+      const tBtn = document.getElementById('roleTeacherBtn');
+      if (currentRole === 'student') {
+        sBtn.className = 'px-2.5 sm:px-3 py-1 rounded-full transition-all bg-slate-900 dark:bg-emerald-600 text-white shadow-sm';
+        tBtn.className = 'px-2.5 sm:px-3 py-1 rounded-full transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      } else {
+        tBtn.className = 'px-2.5 sm:px-3 py-1 rounded-full transition-all bg-slate-900 dark:bg-indigo-600 text-white shadow-sm';
+        sBtn.className = 'px-2.5 sm:px-3 py-1 rounded-full transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      }
+    }
+
+    // =========================================================================
+    // 9. REUSABLE COMPONENT RENDERERS
+    // =========================================================================
+
+    function renderComingSoonCard(componentLabel, description) {
+      return `
+        <section class="bg-slate-50/80 dark:bg-slate-900/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-5 flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-bold text-slate-800 dark:text-slate-200 text-sm">${componentLabel}</h3>
+              <span class="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase tracking-wider">Coming Soon</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${description}</p>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderObjectivesSection(objectives, isMath) {
+      if (!objectives || !objectives.length) {
+        return renderComingSoonCard('Learning Objectives', 'Syllabus-aligned learning objectives for this topic are in progress and will appear here once added to the content registry.');
+      }
+      const headingColor = isMath ? 'text-emerald-700 dark:text-emerald-400' : 'text-teal-700 dark:text-teal-400';
+      const checkColor = isMath ? 'text-emerald-500' : 'text-teal-500';
+      return `
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <h2 class="text-sm font-bold uppercase tracking-wider ${headingColor} mb-3">Learning Objectives</h2>
+          <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300 projector-text">
+            ${objectives.map(item => `
+              <li class="flex items-start gap-2.5">
+                <span class="${checkColor} font-bold mt-0.5">✓</span>
+                <span>${item}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </section>
+      `;
+    }
+
+    function renderConceptSummarySection(conceptSummary, isMath) {
+      if (!conceptSummary) {
+        return renderComingSoonCard('Concept Summary & Notes', 'Core notes and visual explanations for this topic are being prepared.');
+      }
+      const boxCls = isMath
+        ? 'bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900'
+        : 'bg-teal-50/60 dark:bg-teal-950/30 border-teal-200 dark:border-teal-900';
+      const titleCls = isMath ? 'text-emerald-950 dark:text-emerald-200' : 'text-teal-950 dark:text-teal-200';
+      const bodyCls = isMath ? 'text-emerald-900/90 dark:text-emerald-100/90' : 'text-teal-900/90 dark:text-teal-100/90';
+      return `
+        <section class="${boxCls} rounded-2xl border p-5">
+          <h2 class="font-bold ${titleCls} text-base mb-1.5">${conceptSummary.title || 'Concept Summary'}</h2>
+          <p class="text-sm ${bodyCls} leading-relaxed projector-text">${conceptSummary.bodyHtml}</p>
+        </section>
+      `;
+    }
+
+    function renderWorkedExampleSection(workedSteps) {
+      if (!workedSteps || !workedSteps.steps?.length) return '';
+      return `
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${workedSteps.title || 'Worked Example'}</span>
+              ${workedSteps.equationHtml ? `<h3 class="font-bold text-slate-900 dark:text-white text-base mt-0.5">${workedSteps.equationHtml}</h3>` : ''}
+            </div>
+            <span class="text-xs text-slate-500 dark:text-slate-400 shrink-0">Click each step</span>
+          </div>
+          <div class="divide-y divide-slate-100 dark:divide-slate-800">
+            ${workedSteps.steps.map((step, i) => `
+              <div>
+                <button onclick="toggleAccordion('wstep-${i}')" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                  <span class="font-semibold text-sm text-slate-900 dark:text-white pr-3">${step.heading}</span>
+                  <svg id="wstep-${i}-icon" class="w-4 h-4 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div id="wstep-${i}" class="hidden px-5 pb-4 text-sm projector-step">${step.bodyHtml}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderInteractiveLabSection(interactiveLab) {
+      if (!interactiveLab) {
+        return renderComingSoonCard('Interactive Lab', 'A hands-on interactive tool for this topic can be plugged in using registerLabRenderer() when ready.');
+      }
+      if (interactiveLab.type === 'renderer' && typeof labRenderers[interactiveLab.rendererId] === 'function') {
+        return labRenderers[interactiveLab.rendererId]();
+      }
+      if (interactiveLab.type === 'custom' && interactiveLab.html) {
+        return interactiveLab.html;
+      }
+      return renderComingSoonCard('Interactive Lab', `Lab renderer "${interactiveLab.rendererId || 'unknown'}" has not been registered yet.`);
+    }
+
+    function renderCheckpointQuizSection(quizItems) {
+      if (!quizItems || !quizItems.length) {
+        return renderComingSoonCard('Checkpoint Quiz', 'Practice checkpoint questions for this topic will appear here once added.');
+      }
+      return `
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+          <h2 class="font-bold text-slate-900 dark:text-white text-base mb-4">Quick ${quizItems.length}-Question Checkpoint</h2>
+          <div class="space-y-4">
+            ${quizItems.map((item) => `
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700">
+                <p class="font-semibold text-sm text-slate-900 dark:text-white mb-2.5">${item.q}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${item.opts.map((opt, oi) => `
+                    <button onclick="checkQuizOption(${oi}, ${item.ans}, this)" class="text-left px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-slate-400 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 transition-all">
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderLessonPlanSection(topicPlan, subjectDefaultPlan, isMath, topicTitle) {
+      const plan = topicPlan || subjectDefaultPlan;
+      const isFallback = !topicPlan;
+      const accentBtn = isMath ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-teal-600 hover:bg-teal-700';
+
+      return `
+        <div class="bg-slate-900 dark:bg-slate-800 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm border border-slate-800 dark:border-slate-700">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap mb-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-[11px] font-bold uppercase tracking-wider">Teacher Mode · Lesson Plan</span>
+              ${isFallback ? `<span class="inline-block px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-[10px] font-bold uppercase tracking-wider">Subject Template</span>` : ''}
+            </div>
+            <h2 class="text-lg font-bold">Ready-to-Teach Guide: ${topicTitle}</h2>
+            <p class="text-xs text-slate-300 mt-0.5">Estimated Duration: ${plan.duration} · ${plan.alignment || 'Aligned to CSEC® Objectives'}</p>
+          </div>
+          <button id="projectorBtn" onclick="toggleProjectorMode()" class="px-4 py-2 rounded-xl ${accentBtn} text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition-colors shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+            </svg>
+            <span>Projector Mode</span>
+          </button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 dark:text-white">Lesson Sequence &amp; Timing</h3>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${plan.duration}</span>
+          </div>
+          <div class="divide-y divide-slate-100 dark:divide-slate-800 projector-text">
+            ${plan.segments.map(seg => `
+              <div class="p-5 flex flex-col sm:flex-row gap-3">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-semibold h-fit w-fit shrink-0">${seg.time}</span>
+                <div>
+                  <h4 class="font-bold text-slate-900 dark:text-white text-sm">${seg.title}</h4>
+                  <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">${seg.description}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        ${(plan.boardNotes || plan.differentiation) ? `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${plan.boardNotes ? `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Board Notes &amp; Common Pitfalls</h4>
+                <p class="text-sm text-slate-700 dark:text-slate-300">${plan.boardNotes}</p>
+              </div>` : ''}
+            ${plan.differentiation ? `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Differentiation</h4>
+                <p class="text-sm text-slate-700 dark:text-slate-300">${plan.differentiation}</p>
+              </div>` : ''}
+          </div>
+        ` : ''}
+
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-3">Editable Classroom Resources</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button onclick="navigateToPricing()" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 shadow-sm text-left transition-all flex items-start justify-between gap-3">
+              <div>
+                <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold uppercase">Teacher Pro</span>
+                <h4 class="font-bold text-slate-900 dark:text-white text-sm mt-2">Editable Lesson Plan (.docx)</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Customize timing, school header, and homework tasks.</p>
+              </div>
+              <svg class="w-5 h-5 text-slate-400 shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </button>
+            <button onclick="navigateToPricing()" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 shadow-sm text-left transition-all flex items-start justify-between gap-3">
+              <div>
+                <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold uppercase">Teacher Pro</span>
+                <h4 class="font-bold text-slate-900 dark:text-white text-sm mt-2">Whiteboard Slide Deck (.pptx)</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">14 clean slides with animated step-by-step reveals.</p>
+              </div>
+              <svg class="w-5 h-5 text-slate-400 shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCheatSheetCard(cheatSheet, isMath) {
+      const dotColor = isMath ? 'bg-emerald-500' : 'bg-teal-500';
+      let innerHtml = '';
+      if (cheatSheet.customHtml) {
+        innerHtml = cheatSheet.customHtml;
+      } else if (cheatSheet.items?.length) {
+        innerHtml = `<div class="space-y-2.5 text-xs">${cheatSheet.items.map(item => `
+          <div class="p-2.5 rounded-xl ${item.highlight
+            ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900'
+            : 'bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700'}">
+            <span class="${item.highlight ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'} block font-medium">${item.label}</span>
+            ${item.code ? `<code class="font-mono font-semibold ${item.highlight ? 'text-emerald-950 dark:text-emerald-200 text-xs' : 'text-slate-900 dark:text-white text-sm'}">${item.code}</code>` : ''}
+            ${item.detailHtml || ''}
+          </div>`).join('')}</div>`;
+      }
+      return `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-2.5 h-2.5 rounded-full ${dotColor}"></span>
+            <h3 class="font-bold text-slate-900 dark:text-white text-sm">${cheatSheet.title || 'Quick Reference'}</h3>
+          </div>
+          ${innerHtml}
+        </div>
+      `;
+    }
+
+    function renderDownloadsCard(downloads) {
+      const badgeMap = {
+        emerald: 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300',
+        pro: 'bg-slate-900 dark:bg-slate-700 text-amber-400',
+        indigo: 'bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300'
+      };
+      return `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2.5">
+          <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-1">Downloadable Resources</h3>
+          ${downloads.map(d => {
+            const onClick = d.action === 'pricing'
+              ? `navigateToPricing()`
+              : d.action === 'url'
+                ? `window.open('${d.target}', '_blank', 'noopener,noreferrer')`
+                : `showToast('${(d.target || 'Opening resource...').replace(/'/g, "\\'")}')`;
+            const bCls = badgeMap[d.badgeStyle || 'emerald'] || badgeMap.emerald;
+            return `
+              <button onclick="${onClick}" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-slate-300 bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 transition-all flex items-center justify-between text-left">
+                <div>
+                  <span class="text-xs font-semibold text-slate-900 dark:text-white block">${d.title}</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">${d.meta}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full ${bCls} text-[10px] font-bold uppercase shrink-0">${d.badge}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. BUILT-IN INTERACTIVE LABS
+    // =========================================================================
+    function renderQuadraticStepSolverLab() {
+      return `
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-emerald-200 dark:border-emerald-800 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live Interactive StepSolver
+              </span>
+              <h2 class="font-bold text-slate-900 dark:text-white text-lg mt-1">Quadratic Solver &amp; Practice Checker</h2>
+            </div>
+            <button onclick="generateMathProblem()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
+              Generate Practice Problem
+            </button>
+          </div>
+
+          <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-center gap-2 text-lg font-mono font-bold text-slate-900 dark:text-white mb-4">
+            <input id="quadA" type="number" step="any" value="${quadProblem.a}" class="w-16 text-center py-1.5 px-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <span>x² + (</span>
+            <input id="quadB" type="number" step="any" value="${quadProblem.b}" class="w-16 text-center py-1.5 px-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <span>)x + (</span>
+            <input id="quadC" type="number" step="any" value="${quadProblem.c}" class="w-16 text-center py-1.5 px-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <span>) = 0</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Your First Root (x₁)</label>
+              <input id="userX1" type="number" step="any" placeholder="e.g., 2" class="w-full py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none font-mono text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Your Second Root (x₂)</label>
+              <input id="userX2" type="number" step="any" placeholder="e.g., 3" class="w-full py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none font-mono text-sm" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="checkQuadraticAnswer()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors">
+              Check My Answer
+            </button>
+            <button onclick="toggleQuadraticSolution()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm transition-colors">
+              Show Step-by-Step Solution
+            </button>
+          </div>
+
+          <div id="quadFeedback" class="hidden mt-4 p-3.5 rounded-xl text-sm font-medium"></div>
+          <div id="quadSolution" class="hidden mt-4 p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed space-y-1.5"></div>
+        </section>
+      `;
+    }
+
+    function renderTraceTableLab() {
+      return `
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-teal-200 dark:border-teal-800 shadow-sm p-5 sm:p-6">
+          <div class="mb-4">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950 px-2.5 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span> Live Interactive Lab
+            </span>
+            <h2 class="font-bold text-slate-900 dark:text-white text-lg mt-1">Pseudocode-to-Trace-Table Lab</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Complete the empty cells below based on the pseudocode snippet (use <code>-</code> when nothing is printed).</p>
+          </div>
+
+          <div class="bg-slate-900 text-teal-300 font-mono text-xs sm:text-sm p-4 rounded-xl mb-4 leading-relaxed overflow-x-auto">
+<pre>1  count ← 1
+2  total ← 0
+3  WHILE count &lt;= 4 DO
+4      total ← total + count
+5      count ← count + 1
+6  ENDWHILE
+7  PRINT total</pre>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 mb-4">
+            <table class="w-full text-sm text-center border-collapse">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs uppercase">
+                  <th class="p-2.5 border-b border-r border-slate-200 dark:border-slate-700">Step</th>
+                  <th class="p-2.5 border-b border-r border-slate-200 dark:border-slate-700 font-mono">count</th>
+                  <th class="p-2.5 border-b border-r border-slate-200 dark:border-slate-700 font-mono">total</th>
+                  <th class="p-2.5 border-b border-slate-200 dark:border-slate-700 font-mono">Output</th>
+                </tr>
+              </thead>
+              <tbody class="font-mono text-xs sm:text-sm text-slate-900 dark:text-white">
+                <tr class="bg-slate-50/70 dark:bg-slate-800/40">
+                  <td class="p-2 border-b border-r border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-sans">Init</td>
+                  <td class="p-2 border-b border-r border-slate-200 dark:border-slate-700 font-semibold">1</td>
+                  <td class="p-2 border-b border-r border-slate-200 dark:border-slate-700 font-semibold">0</td>
+                  <td class="p-2 border-b border-slate-200 dark:border-slate-700 text-slate-400">-</td>
+                </tr>
+                ${[1,2,3,4].map(i => `
+                <tr>
+                  <td class="p-2 ${i<4?'border-b':''} border-r border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-sans">${i===4?'Iter 4 + End':'Iter '+i}</td>
+                  <td class="p-1.5 ${i<4?'border-b':''} border-r border-slate-200 dark:border-slate-700"><input id="tt-${i}-count" type="text" placeholder="?" class="w-16 text-center py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 outline-none" /></td>
+                  <td class="p-1.5 ${i<4?'border-b':''} border-r border-slate-200 dark:border-slate-700"><input id="tt-${i}-total" type="text" placeholder="?" class="w-16 text-center py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 outline-none" /></td>
+                  <td class="p-1.5 ${i<4?'border-b':''} border-slate-200 dark:border-slate-700"><input id="tt-${i}-out" type="text" placeholder="${i===4?'?':'-'}" class="w-16 text-center py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 outline-none" /></td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="verifyTraceTable()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow-sm transition-colors">
+              Verify Trace Table
+            </button>
+            <button onclick="autoFillTraceTable()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm transition-colors">
+              Auto-Fill / Show Explanation
+            </button>
+          </div>
+          <div id="ttFeedback" class="hidden mt-4 p-3.5 rounded-xl text-sm font-medium"></div>
+        </section>
+      `;
+    }
+
+    // Lab Handlers
+    function generateMathProblem() {
+      mathBankIdx = (mathBankIdx + 1) % mathPracticeBank.length;
+      quadProblem = mathPracticeBank[mathBankIdx];
+      document.getElementById('quadA').value = quadProblem.a;
+      document.getElementById('quadB').value = quadProblem.b;
+      document.getElementById('quadC').value = quadProblem.c;
+      document.getElementById('userX1').value = '';
+      document.getElementById('userX2').value = '';
+      document.getElementById('quadFeedback').classList.add('hidden');
+      document.getElementById('quadSolution').classList.add('hidden');
+      showToast('New practice equation loaded!');
+    }
+
+    function checkQuadraticAnswer() {
+      const a = parseFloat(document.getElementById('quadA').value);
+      const b = parseFloat(document.getElementById('quadB').value);
+      const c = parseFloat(document.getElementById('quadC').value);
+      const u1 = parseFloat(document.getElementById('userX1').value);
+      const u2 = parseFloat(document.getElementById('userX2').value);
+      const fb = document.getElementById('quadFeedback');
+      fb.classList.remove('hidden');
+
+      if (isNaN(a) || a === 0 || isNaN(b) || isNaN(c)) {
+        fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200';
+        fb.textContent = 'Please enter valid numbers for a (non-zero), b, and c.';
+        return;
+      }
+      const disc = b * b - 4 * a * c;
+      if (disc < 0) {
+        fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-medium bg-rose-50 text-rose-800 border border-rose-200';
+        fb.textContent = 'This equation has no real roots (discriminant Δ < 0).';
+        return;
+      }
+      const r1 = (-b - Math.sqrt(disc)) / (2 * a);
+      const r2 = (-b + Math.sqrt(disc)) / (2 * a);
+      if (isNaN(u1) || isNaN(u2)) {
+        fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200';
+        fb.textContent = 'Enter both roots (x₁ and x₂) to check your answer.';
+        return;
+      }
+      const tol = 0.05;
+      const ok = (Math.abs(u1 - r1) < tol && Math.abs(u2 - r2) < tol) || (Math.abs(u1 - r2) < tol && Math.abs(u2 - r1) < tol);
+      if (ok) {
+        fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+        fb.innerHTML = `<strong>Correct!</strong> Both roots match (${r1.toFixed(2).replace(/\.00$/, '')} and ${r2.toFixed(2).replace(/\.00$/, '')}). Great job!`;
+      } else {
+        fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-medium bg-rose-50 text-rose-800 border border-rose-200';
+        fb.innerHTML = `<strong>Not quite yet.</strong> Double-check your signs or click "Show Step-by-Step Solution".`;
+      }
+    }
+
+    function toggleQuadraticSolution() {
+      const a = parseFloat(document.getElementById('quadA').value);
+      const b = parseFloat(document.getElementById('quadB').value);
+      const c = parseFloat(document.getElementById('quadC').value);
+      const sol = document.getElementById('quadSolution');
+      if (!sol.classList.contains('hidden')) {
+        sol.classList.add('hidden');
+        return;
+      }
+      const disc = b * b - 4 * a * c;
+      if (isNaN(a) || a === 0) {
+        sol.innerHTML = 'Coefficient a cannot be 0 for a quadratic equation.';
+      } else if (disc < 0) {
+        sol.innerHTML = `Δ = b² - 4ac = (${b})² - 4(${a})(${c}) = ${disc} < 0<br>No real roots exist.`;
+      } else {
+        const sqrtD = Math.sqrt(disc);
+        const r1 = (-b - sqrtD) / (2 * a);
+        const r2 = (-b + sqrtD) / (2 * a);
+        sol.innerHTML = `
+          <div class="text-emerald-400 font-bold mb-1">Quadratic Formula Solution:</div>
+          <div>1. Identify: a = ${a}, b = ${b}, c = ${c}</div>
+          <div>2. Discriminant: Δ = (${b})² - 4(${a})(${c}) = ${disc}</div>
+          <div>3. Substitute: x = (${-b} ± √${disc}) / ${2 * a}</div>
+          <div>4. Simplify: x = (${-b} ± ${sqrtD.toFixed(2).replace(/\.00$/, '')}) / ${2 * a}</div>
+          <div class="text-emerald-300 font-bold pt-1">⇒ x₁ = ${r1.toFixed(2).replace(/\.00$/, '')} , x₂ = ${r2.toFixed(2).replace(/\.00$/, '')}</div>
+        `;
+      }
+      sol.classList.remove('hidden');
+    }
+
+    function verifyTraceTable() {
+      let correct = 0;
+      const total = Object.keys(traceAnswers).length;
+      for (const [id, expected] of Object.entries(traceAnswers)) {
+        const el = document.getElementById(id);
+        const val = (el.value || '').trim();
+        if (val === expected || (expected === '-' && val === '')) {
+          el.className = 'w-16 text-center py-1 rounded border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 font-bold outline-none';
+          correct++;
+        } else {
+          el.className = 'w-16 text-center py-1 rounded border-2 border-rose-500 bg-rose-50 dark:bg-rose-950 text-rose-900 dark:text-rose-200 font-bold outline-none';
+        }
+      }
+      const fb = document.getElementById('ttFeedback');
+      fb.classList.remove('hidden');
+      if (correct === total) {
+        fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+        fb.innerHTML = `<strong>Perfect! (${correct}/${total} cells correct).</strong> The loop prints <code>10</code> (1+2+3+4) after <code>count</code> reaches <code>5</code>.`;
+      } else {
+        fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200';
+        fb.innerHTML = `<strong>${correct}/${total} cells correct.</strong> Check the red cells — remember <code>total</code> adds <code>count</code> BEFORE <code>count</code> increases by 1.`;
+      }
+    }
+
+    function autoFillTraceTable() {
+      for (const [id, expected] of Object.entries(traceAnswers)) {
+        const el = document.getElementById(id);
+        el.value = expected;
+        el.className = 'w-16 text-center py-1 rounded border-2 border-teal-500 bg-teal-50 dark:bg-teal-950 text-teal-900 dark:text-teal-200 font-bold outline-none';
+      }
+      const fb = document.getElementById('ttFeedback');
+      fb.classList.remove('hidden');
+      fb.className = 'mt-4 p-3.5 rounded-xl text-sm font-medium bg-slate-900 text-slate-100';
+      fb.innerHTML = `<strong>Explanation:</strong> On each pass, <code>total</code> accumulates 1, then 3 (1+2), then 6 (3+3), then 10 (6+4). Once <code>count</code> becomes <code>5</code>, the condition <code>count &lt;= 4</code> is FALSE, so the loop exits and prints <code>10</code>.`;
+    }
+
+    function checkQuizOption(oi, ans, btn) {
+      const group = btn.parentElement.querySelectorAll('button');
+      group.forEach(b => {
+        b.className = 'text-left px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-medium text-slate-500 opacity-70';
+      });
+      if (oi === ans) {
+        btn.className = 'text-left px-3 py-2 rounded-lg border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-200';
+      } else {
+        btn.className = 'text-left px-3 py-2 rounded-lg border-2 border-rose-500 bg-rose-50 dark:bg-rose-950 text-xs sm:text-sm font-bold text-rose-800 dark:text-rose-200';
+        group[ans].className = 'text-left px-3 py-2 rounded-lg border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-200';
+      }
+    }
+
+    // =========================================================================
+    // 11. LAYOUT RENDERERS (Sidebars, Pricing, Main Workspace)
+    // =========================================================================
+    function renderSidebar() {
+      const data = syllabusData[currentSubject];
+      const isMath = currentSubject === 'math';
+      const pct = computeSubjectProgress(currentSubject);
+      const accentText = isMath ? 'text-emerald-700 dark:text-emerald-400' : 'text-teal-700 dark:text-teal-400';
+      const accentBg = isMath ? 'bg-emerald-500' : 'bg-teal-500';
+      const activePill = isMath
+        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 font-semibold'
+        : 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800 font-semibold';
+
+      document.getElementById('sidebarSubjectLabel').textContent = data.name;
+      document.getElementById('sidebarSubjectLabel').className = `text-xs font-bold uppercase tracking-wider ${accentText}`;
+      document.getElementById('progressPercent').textContent = `${pct}% Ready`;
+      document.getElementById('progressBar').className = `${accentBg} h-2 rounded-full transition-all duration-500`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      const tree = document.getElementById('moduleTree');
+      tree.innerHTML = data.modules.map((mod, idx) => {
+        const isOpen = mod.slug === currentModuleSlug;
+        return `
+          <div class="rounded-xl border ${isOpen ? 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40' : 'border-transparent'} overflow-hidden">
+            <button onclick="toggleAccordion('mod-${idx}')" class="w-full flex items-center justify-between px-3 py-2 text-left text-xs font-semibold ${isOpen ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60'} rounded-lg transition-colors">
+              <span class="truncate pr-2">${mod.title}</span>
+              <svg id="mod-${idx}-icon" class="w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div id="mod-${idx}" class="${isOpen ? '' : 'hidden'} px-2 pb-2 space-y-1">
+              ${mod.topics.map(t => {
+                const isActive = t.slug === currentTopicSlug && isOpen;
+                const readiness = getTopicReadiness(currentSubject, mod.slug, t.slug);
+                const statusDot = readiness.readyCount === 0
+                  ? '<span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0" title="Content coming soon"></span>'
+                  : `<span class="text-[10px] font-mono ${isActive ? 'opacity-80' : 'text-slate-400'} shrink-0">${readiness.readyCount}/${readiness.total}</span>`;
+                return `<button onclick="selectTopic('${mod.slug}', '${t.slug}')" class="w-full flex items-center justify-between gap-2 text-left px-2.5 py-1.5 rounded-lg text-xs border transition-colors ${isActive ? activePill : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                  <span class="truncate">${isActive ? '● ' : ''}${t.name}</span>
+                  ${statusDot}
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRightSidebar() {
+      const isMath = currentSubject === 'math';
+      const topicContent = getTopicContent(currentSubject, currentModuleSlug, currentTopicSlug);
+      const defaults = subjectDefaults[currentSubject];
+
+      const cheatSheetHTML = renderCheatSheetCard(topicContent.cheatSheet || defaults.cheatSheet, isMath);
+      const downloadsHTML = renderDownloadsCard(topicContent.downloads || defaults.downloads);
+
+      const officialCardHTML = `
+        <div class="bg-slate-900 dark:bg-slate-800 text-white rounded-2xl p-4 shadow-sm border border-slate-800 dark:border-slate-700">
+          <div class="flex items-center gap-2 mb-2">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+            </svg>
+            <h3 class="font-bold text-sm">Official CXC® Links</h3>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed mb-3">
+            CaribbeanExamEdge never hosts official past papers. Access official syllabi and authorized past papers directly below:
+          </p>
+          <div class="space-y-2">
+            <a href="https://www.cxc.org/" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors">
+              Official Syllabi (cxc.org)
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </a>
+            <a href="https://cxc-store.com/" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white border border-slate-700 dark:border-slate-600 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors">
+              Past Papers (cxc-store.com)
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('rightSidebarContent').innerHTML = cheatSheetHTML + downloadsHTML + officialCardHTML;
+      document.getElementById('mobileRightSidebar').innerHTML = cheatSheetHTML + downloadsHTML + officialCardHTML;
+    }
+
+    function renderPricingView() {
+      const main = document.getElementById('mainContent');
+      main.innerHTML = `
+        <div class="max-w-4xl mx-auto py-4 sm:py-8 space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Simple, Transparent Plans</span>
+              <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">CaribbeanExamEdge Pricing</h1>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Freemium study tools for Caribbean students, teachers, and secondary schools.</p>
+            </div>
+            <button onclick="navigateHome()" class="self-start sm:self-center px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+              ← Back to Workspace
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col shadow-sm">
+              <h2 class="font-bold text-slate-900 dark:text-white text-lg">Free Starter</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Explore core topics at zero cost</p>
+              <div class="mt-5 mb-6">
+                <span class="text-4xl font-extrabold text-slate-900 dark:text-white">$0</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">/ forever</span>
+              </div>
+              <ul class="space-y-3 text-sm text-slate-600 dark:text-slate-300 flex-1">
+                <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✓</span> Core syllabus summaries</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✓</span> Sample interactive StepSolver &amp; trace lab</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✓</span> Official cxc.org &amp; CXC Store links</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✓</span> Free PDF Topic Summary Sheets</li>
+              </ul>
+              <button onclick="navigateHome(); showToast('Continuing on Free Starter tier.')" class="mt-7 w-full py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                Continue Free
+              </button>
+            </div>
+
+            <div class="rounded-2xl bg-emerald-50/40 dark:bg-emerald-950/20 border-2 border-emerald-500 p-6 flex flex-col relative shadow-md">
+              <span class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold uppercase tracking-wider">Most Popular</span>
+              <h2 class="font-bold text-slate-900 dark:text-white text-lg">Student Pro</h2>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Complete exam readiness for Math &amp; IT</p>
+              <div class="mt-5 mb-6">
+                <span class="text-4xl font-extrabold text-slate-900 dark:text-white">$9</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">/ month (USD)</span>
+              </div>
+              <ul class="space-y-3 text-sm text-slate-700 dark:text-slate-200 flex-1">
+                <li class="flex items-start gap-2"><span class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span> Everything in Free Starter</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span> Unlimited Quadratic StepSolver &amp; Trace Labs</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span> Full PDF Worksheets + worked solution keys</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span> Progress tracking &amp; SBA checklists</li>
+              </ul>
+              <button onclick="showToast('Student Pro 7-day trial preview triggered!')" class="mt-7 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors">
+                Start 7-Day Free Trial
+              </button>
+            </div>
+
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col shadow-sm">
+              <h2 class="font-bold text-slate-900 dark:text-white text-lg">Teacher Pro</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">For classrooms &amp; subject departments</p>
+              <div class="mt-5 mb-6">
+                <span class="text-4xl font-extrabold text-slate-900 dark:text-white">$19</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">/ month (USD)</span>
+              </div>
+              <ul class="space-y-3 text-sm text-slate-600 dark:text-slate-300 flex-1">
+                <li class="flex items-start gap-2"><span class="text-teal-600 dark:text-teal-400 font-bold">✓</span> Ready-to-teach 60-minute lesson plans</li>
+                <li class="flex items-start gap-2"><span class="text-teal-600 dark:text-teal-400 font-bold">✓</span> Editable Word (.docx) &amp; Slide decks (.pptx)</li>
+                <li class="flex items-start gap-2"><span class="text-teal-600 dark:text-teal-400 font-bold">✓</span> Classroom Projector Mode</li>
+                <li class="flex items-start gap-2"><span class="text-teal-600 dark:text-teal-400 font-bold">✓</span> Bulk school licensing available</li>
+              </ul>
+              <button onclick="showToast('Teacher Pro department inquiry preview triggered!')" class="mt-7 w-full py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors">
+                Upgrade to Teacher Pro
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMain() {
+      const main = document.getElementById('mainContent');
+      const rightSb = document.getElementById('rightSidebar');
+      const mobileRightSb = document.getElementById('mobileRightSidebarSection');
+
+      if (currentView === 'pricing') {
+        rightSb.classList.add('xl:hidden');
+        mobileRightSb.classList.add('hidden');
+        renderPricingView();
+        return;
+      } else {
+        rightSb.classList.remove('xl:hidden');
+        mobileRightSb.classList.remove('hidden');
+      }
+
+      const data = syllabusData[currentSubject];
+      const modObj = data.modules.find(m => m.slug === currentModuleSlug) || data.modules[0];
+      const topicObj = modObj.topics.find(t => t.slug === currentTopicSlug) || modObj.topics[0];
+      const topicContent = getTopicContent(currentSubject, modObj.slug, topicObj.slug);
+      const isMath = currentSubject === 'math';
+      const badgeColor = isMath
+        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+        : 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800';
+
+      const headerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <nav class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-1.5 flex-wrap">
+              <span>Subjects</span> <span>/</span>
+              <span class="font-medium text-slate-700 dark:text-slate-300">${data.name}</span> <span>/</span>
+              <span class="font-medium text-slate-700 dark:text-slate-300">${modObj.title}</span>
+            </nav>
+            <h1 class="projector-title text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">${topicObj.name}</h1>
+          </div>
+          <a href="https://www.cxc.org/" target="_blank" rel="noopener noreferrer" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ${badgeColor} text-xs font-semibold hover:opacity-90 transition-opacity shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+            </svg>
+            Official Syllabus (cxc.org)
+          </a>
+        </div>
+      `;
+
+      if (currentRole === 'teacher') {
+        main.innerHTML = headerHTML + renderLessonPlanSection(
+          topicContent.lessonPlan,
+          subjectDefaults[currentSubject].lessonPlan,
+          isMath,
+          topicObj.name
+        );
+      } else {
+        main.innerHTML = [
+          headerHTML,
+          renderObjectivesSection(topicContent.objectives, isMath),
+          renderConceptSummarySection(topicContent.conceptSummary, isMath),
+          renderWorkedExampleSection(topicContent.workedSteps),
+          renderInteractiveLabSection(topicContent.interactiveLab),
+          renderCheckpointQuizSection(topicContent.checkpointQuiz)
+        ].join('');
+      }
+    }
+
+    function renderAll() {
+      syncHeaderStyles();
+      renderSidebar();
+      renderMain();
+      renderRightSidebar();
+    }
+
+    // Boot Application
+    initTheme();
+    parseHashRoute();
+    renderAll();
+  </script>
+</body>
+</html>
